@@ -45,6 +45,7 @@ jobs:
         with:
           version-code: ${{ steps.version-code.outputs.version-code }}
           version-name: ${{ steps.latest-tag.outputs.current-tag }}
+          pre-release: alpha
 
       - name: Clean workspace
         uses: ./mobile-android-pipelines/actions/clean-workspace
