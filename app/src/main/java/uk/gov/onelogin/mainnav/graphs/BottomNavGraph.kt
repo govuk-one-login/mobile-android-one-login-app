@@ -13,7 +13,7 @@ import uk.gov.onelogin.mainnav.ui.BottomNavDestination
 import uk.gov.onelogin.mainnav.ui.DEEP_LINK_ARG
 
 object BottomNavGraph {
-    fun NavGraphBuilder.bottomGraph(setDisplayContentAsFullScreen: (Boolean) -> Unit) {
+    fun NavGraphBuilder.bottomGraph() {
         composable(BottomNavDestination.Home.key) {
             HomeScreen()
         }
@@ -34,7 +34,7 @@ object BottomNavGraph {
                 ),
         ) { backStackEntry ->
             val isDeepLinkRoute = backStackEntry.arguments?.getBoolean(DEEP_LINK_ARG) ?: false
-            WalletScreen(isDeepLinkRoute, setDisplayContentAsFullScreen)
+            WalletScreen(isDeepLinkRoute)
         }
         composable(BottomNavDestination.Settings.key) {
             SettingsScreen()

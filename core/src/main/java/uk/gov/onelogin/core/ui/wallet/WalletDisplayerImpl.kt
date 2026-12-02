@@ -6,17 +6,18 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import javax.inject.Inject
 import uk.gov.android.wallet.sdk.WalletSdk
+import uk.gov.onelogin.core.navigation.ui.BottomNavViewModel
 
 class WalletDisplayerImpl @Inject constructor(private val walletSdk: WalletSdk) : WalletDisplayer {
 
     @Composable
-    override fun Wallet(onFullScreenRequest: (Boolean) -> Unit) {
+    override fun Wallet(bottomNavViewModel: BottomNavViewModel) {
         val fullScreen by walletSdk
             .displayAsFullScreen
             .collectAsStateWithLifecycle()
 
         LaunchedEffect(fullScreen) {
-            onFullScreenRequest(fullScreen)
+            bottomNavViewModel.setShowBottomNav(!fullScreen)
         }
 
         walletSdk.WalletApp()

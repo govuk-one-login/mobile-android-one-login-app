@@ -13,6 +13,7 @@ import org.junit.runner.RunWith
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
 import uk.gov.android.wallet.sdk.WalletSdk
+import uk.gov.onelogin.core.navigation.ui.BottomNavViewModel
 import uk.gov.onelogin.core.tokens.domain.retrieve.GetWalletStoreId
 import uk.gov.onelogin.core.ui.pages.loading.LoadingScreenAnalyticsViewModel
 import uk.gov.onelogin.core.ui.wallet.WalletDisplayer
@@ -46,12 +47,13 @@ class WalletScreenTest : FragmentActivityTestCase() {
 
     @Test
     fun homeScreenDisplayed() = runTest {
+        val bottomNavViewModel: BottomNavViewModel = mock()
         composeTestRule.setContent {
             WalletScreen(
                 false,
-                setDisplayContentAsFullScreen = { true },
                 viewModel = viewModel,
                 loadingAnalyticsViewModel = loadingAnalyticsViewModel,
+                bottomNavViewModel = bottomNavViewModel,
             )
         }
 

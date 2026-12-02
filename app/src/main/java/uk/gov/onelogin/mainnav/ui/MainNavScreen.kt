@@ -1,6 +1,8 @@
 package uk.gov.onelogin.mainnav.ui
 
 import android.annotation.SuppressLint
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.RowScope
@@ -45,6 +47,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import uk.gov.android.ui.theme.m3.NavigationElements
 import uk.gov.android.ui.theme.m3.toMappedColors
+import uk.gov.onelogin.core.navigation.ui.BottomNavViewModel
 import uk.gov.onelogin.mainnav.graphs.BottomNavGraph.bottomGraph
 
 @Suppress("LongMethod", "ForbiddenComment")
@@ -53,14 +56,13 @@ fun MainNavScreen(
     navController: NavHostController = rememberNavController(),
     mainNavScreenViewModel: MainNavViewModel = hiltViewModel(),
     analyticsViewModel: MainNavAnalyticsViewModel = hiltViewModel(),
+    bottomNavViewModel: BottomNavViewModel =
+        hiltViewModel(LocalActivity.current as ComponentActivity),
 ) {
-    val displayContentAsFullScreen =
-        remember {
-            mainNavScreenViewModel.displayContentAsFullScreenState
-        }
+    val showBottomNav = bottomNavViewModel.showBottomNav
 
     navController.addOnDestinationChangedListener { _, _, _ ->
-        mainNavScreenViewModel.setDisplayContentAsFullScreenState(false)
+        bottomNavViewModel.setShowBottomNav(true)
     }
 
     val navItems =
@@ -88,7 +90,7 @@ fun MainNavScreen(
     Scaffold(
         contentWindowInsets = WindowInsets(0.dp),
         bottomBar = {
-            if (!displayContentAsFullScreen.value) {
+            if (showBottomNav.value) {
                 val navBackStackEntry by navController.currentBackStackEntryAsState()
                 NavigationBar(
                     containerColor = MaterialTheme.colorScheme.background,
@@ -129,7 +131,7 @@ fun MainNavScreen(
                 },
             modifier = Modifier.padding(paddingValues),
         ) {
-            bottomGraph { mainNavScreenViewModel.setDisplayContentAsFullScreenState(newValue = it) }
+            bottomGraph()
         }
     }
 }

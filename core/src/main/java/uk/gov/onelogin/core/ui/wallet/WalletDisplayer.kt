@@ -1,6 +1,7 @@
 package uk.gov.onelogin.core.ui.wallet
 
 import androidx.compose.runtime.Composable
+import uk.gov.onelogin.core.navigation.ui.BottomNavViewModel
 
 /**
  * An interface for initialising the wallet sdk
@@ -8,5 +9,5 @@ import androidx.compose.runtime.Composable
 fun interface WalletDisplayer {
 
     @Composable
-    fun Wallet(onFullScreenRequest: (Boolean) -> Unit)
+    fun Wallet(bottomNavViewModel: BottomNavViewModel)
 }
