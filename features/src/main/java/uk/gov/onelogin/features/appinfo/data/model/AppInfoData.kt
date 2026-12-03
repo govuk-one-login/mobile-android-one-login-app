@@ -19,5 +19,8 @@ data class AppInfoData(val apps: App) {
     )
 
     @Serializable
-    data class FeatureFlags(val appCheckEnabled: Boolean)
+    data class FeatureFlags(
+        val appCheckEnabled: Boolean,
+        val keyAttestationEnabled: Boolean = false,
+    )
 }

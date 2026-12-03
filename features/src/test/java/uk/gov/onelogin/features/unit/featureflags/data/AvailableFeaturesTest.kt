@@ -67,7 +67,7 @@ class AvailableFeaturesTest {
     @Test
     fun `to String`() {
         Assertions.assertEquals(
-            "AvailableFeatures[ENABLED, ENABLED]",
+            "AvailableFeatures[ENABLED, ENABLED, ENABLED]",
             availableFeatures.toString(),
         )
     }
@@ -101,6 +101,6 @@ class AvailableFeaturesTest {
     }
 
     companion object {
-        private const val TOTAL_FEATURE_FLAG_IMPLEMENTATIONS = 2
+        private const val TOTAL_FEATURE_FLAG_IMPLEMENTATIONS = 3
     }
 }
