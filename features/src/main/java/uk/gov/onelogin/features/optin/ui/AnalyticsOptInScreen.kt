@@ -35,6 +35,12 @@ import uk.gov.onelogin.core.ui.meta.ExcludeFromJacocoGeneratedReport
 import uk.gov.onelogin.core.ui.meta.ScreenPreview
 import uk.gov.onelogin.core.ui.pages.EdgeToEdgePage
 
+const val OPTIN_HEADER_TRAVERSAL_ORDER = 0f
+const val OPTIN_BODY_TRAVERSAL_ORDER = 1f
+const val OPTIN_PRIVACY_LINK_TRAVERSAL_ORDER = 2f
+const val OPTIN_CTA_BUTTON_TRAVERSAL_ORDER = 3f
+const val OPTIN_SKIP_BUTTON_TRAVERSAL_ORDER = 4f
+
 @Composable
 fun OptInScreen(viewModel: OptInViewModel = hiltViewModel()) {
     val uriHandler = LocalUriHandler.current
@@ -86,7 +92,9 @@ private fun OptInHeader() {
     GdsHeading(
         modifier =
             Modifier
-                .semantics(mergeDescendants = true) { traversalIndex = 0f }
+                .semantics(mergeDescendants = true) {
+                    traversalIndex = OPTIN_HEADER_TRAVERSAL_ORDER
+                }
                 .padding(horizontal = smallPadding)
                 .padding(top = mediumPadding),
         text = stringResource(id = R.string.app_analyticsPermissionTitle),
@@ -101,7 +109,7 @@ private fun OptInContent(onPrivacyNotice: (String) -> Unit, url: String) {
         modifier =
             Modifier
                 .padding(all = smallPadding)
-                .semantics(mergeDescendants = true) { traversalIndex = 1f },
+                .semantics(mergeDescendants = true) { traversalIndex = OPTIN_BODY_TRAVERSAL_ORDER },
         color = MaterialTheme.colorScheme.onBackground,
         style = MaterialTheme.typography.bodyLarge,
         text = stringResource(id = R.string.app_analyticsPermissionBody),
@@ -110,7 +118,9 @@ private fun OptInContent(onPrivacyNotice: (String) -> Unit, url: String) {
         modifier =
             Modifier
                 .padding(horizontal = smallPadding)
-                .semantics(mergeDescendants = true) { traversalIndex = 2f },
+                .semantics(mergeDescendants = true) {
+                    traversalIndex = OPTIN_PRIVACY_LINK_TRAVERSAL_ORDER
+                },
         style = MaterialTheme.typography.bodyLarge,
         privacyNoticeLink = stringResource(id = R.string.app_privacyNoticeLink),
         onPrivacyNotice = { onPrivacyNotice(url) },
@@ -128,7 +138,9 @@ private fun OptInButtons(onShare: () -> Unit, uiState: OptInUIState, onDoNotShar
                 .padding(horizontal = smallPadding)
                 .padding(top = xsmallPadding)
                 .fillMaxWidth()
-                .semantics(mergeDescendants = true) { traversalIndex = 3f },
+                .semantics(mergeDescendants = true) {
+                    traversalIndex = OPTIN_CTA_BUTTON_TRAVERSAL_ORDER
+                },
         enabled = uiState.hasButtonsOn,
     )
     GdsButton(
@@ -139,7 +151,9 @@ private fun OptInButtons(onShare: () -> Unit, uiState: OptInUIState, onDoNotShar
             Modifier
                 .padding(horizontal = smallPadding, vertical = xsmallPadding)
                 .fillMaxWidth()
-                .semantics(mergeDescendants = true) { traversalIndex = 4f },
+                .semantics(mergeDescendants = true) {
+                    traversalIndex = OPTIN_SKIP_BUTTON_TRAVERSAL_ORDER
+                },
         enabled = uiState.hasButtonsOn,
     )
 }
