@@ -22,6 +22,9 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import uk.gov.android.onelogin.core.R
 import uk.gov.android.ui.componentsv2.button.ButtonTypeV2
 import uk.gov.android.ui.componentsv2.button.GdsButton
+import uk.gov.android.ui.componentsv2.heading.GdsHeading
+import uk.gov.android.ui.componentsv2.heading.GdsHeadingAlignment
+import uk.gov.android.ui.componentsv2.heading.GdsHeadingStyle
 import uk.gov.android.ui.theme.m3.GdsTheme
 import uk.gov.android.ui.theme.m3.Typography
 import uk.gov.android.ui.theme.mediumPadding
@@ -79,16 +82,14 @@ internal fun OptInBody(
 
 @Composable
 private fun OptInHeader() {
-    Text(
+    GdsHeading(
         modifier =
             Modifier
-                .semantics { heading() }
                 .padding(horizontal = smallPadding)
                 .padding(top = mediumPadding),
-        color = MaterialTheme.colorScheme.onBackground,
-        style = Typography.displaySmall,
         text = stringResource(id = R.string.app_analyticsPermissionTitle),
-        textAlign = TextAlign.Start,
+        style = GdsHeadingStyle.LargeTitle,
+        textAlign = GdsHeadingAlignment.LeftAligned,
     )
 }
 
