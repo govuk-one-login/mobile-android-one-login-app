@@ -17,6 +17,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.style.TextAlign
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import uk.gov.android.onelogin.core.R
@@ -85,6 +86,7 @@ private fun OptInHeader() {
     GdsHeading(
         modifier =
             Modifier
+                .semantics(mergeDescendants = true) { traversalIndex = 0f }
                 .padding(horizontal = smallPadding)
                 .padding(top = mediumPadding),
         text = stringResource(id = R.string.app_analyticsPermissionTitle),
@@ -98,7 +100,8 @@ private fun OptInContent(onPrivacyNotice: (String) -> Unit, url: String) {
     Text(
         modifier =
             Modifier
-                .padding(all = smallPadding),
+                .padding(all = smallPadding)
+                .semantics(mergeDescendants = true) { traversalIndex = 1f },
         color = MaterialTheme.colorScheme.onBackground,
         style = MaterialTheme.typography.bodyLarge,
         text = stringResource(id = R.string.app_analyticsPermissionBody),
@@ -107,7 +110,7 @@ private fun OptInContent(onPrivacyNotice: (String) -> Unit, url: String) {
         modifier =
             Modifier
                 .padding(horizontal = smallPadding)
-                .semantics(mergeDescendants = true) {},
+                .semantics(mergeDescendants = true) { traversalIndex = 2f },
         style = MaterialTheme.typography.bodyLarge,
         privacyNoticeLink = stringResource(id = R.string.app_privacyNoticeLink),
         onPrivacyNotice = { onPrivacyNotice(url) },
@@ -124,7 +127,8 @@ private fun OptInButtons(onShare: () -> Unit, uiState: OptInUIState, onDoNotShar
             Modifier
                 .padding(horizontal = smallPadding)
                 .padding(top = xsmallPadding)
-                .fillMaxWidth(),
+                .fillMaxWidth()
+                .semantics(mergeDescendants = true) { traversalIndex = 3f },
         enabled = uiState.hasButtonsOn,
     )
     GdsButton(
@@ -134,7 +138,8 @@ private fun OptInButtons(onShare: () -> Unit, uiState: OptInUIState, onDoNotShar
         modifier =
             Modifier
                 .padding(horizontal = smallPadding, vertical = xsmallPadding)
-                .fillMaxWidth(),
+                .fillMaxWidth()
+                .semantics(mergeDescendants = true) { traversalIndex = 4f },
         enabled = uiState.hasButtonsOn,
     )
 }
