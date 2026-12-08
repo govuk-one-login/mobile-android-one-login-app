@@ -48,8 +48,14 @@ updates:
         update-types:
           - minor
           - patch
-  
+    cooldown:
+      exclude:
+        - "uk.gov.*"
+
   - package-ecosystem: "gitsubmodule"
     directory: "/"
     schedule:
       interval: "daily"
+    cooldown:
+      exclude:
+        - "mobile-android-pipelines"
