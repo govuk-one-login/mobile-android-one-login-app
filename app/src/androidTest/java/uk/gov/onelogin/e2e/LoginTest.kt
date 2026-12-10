@@ -454,7 +454,9 @@ class LoginTest : FlakyTestCase() {
         clickLogin()
 
         composeTestRule.apply {
-            nodeWithTextExists(resources.getString(LocalAuthR.string.app_enableBiometricsTitle))
+            // TEMPORARY - deliberate failure to capture the semantic tree on CI. REVERT to:
+            // nodeWithTextExists(resources.getString(LocalAuthR.string.app_enableBiometricsTitle))
+            onNodeWithText("DELIBERATE_PIPELINE_FAILURE").assertIsDisplayed()
 
             onNodeWithText(
                 resources.getString(LocalAuthR.string.app_enablePasscodeOrPatternButton),
