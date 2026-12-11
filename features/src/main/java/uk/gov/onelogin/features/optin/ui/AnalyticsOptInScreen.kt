@@ -17,11 +17,15 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.style.TextAlign
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import uk.gov.android.onelogin.core.R
 import uk.gov.android.ui.componentsv2.button.ButtonTypeV2
 import uk.gov.android.ui.componentsv2.button.GdsButton
+import uk.gov.android.ui.componentsv2.heading.GdsHeading
+import uk.gov.android.ui.componentsv2.heading.GdsHeadingAlignment
+import uk.gov.android.ui.componentsv2.heading.GdsHeadingStyle
 import uk.gov.android.ui.theme.m3.GdsTheme
 import uk.gov.android.ui.theme.m3.Typography
 import uk.gov.android.ui.theme.mediumPadding
@@ -30,6 +34,12 @@ import uk.gov.android.ui.theme.xsmallPadding
 import uk.gov.onelogin.core.ui.meta.ExcludeFromJacocoGeneratedReport
 import uk.gov.onelogin.core.ui.meta.ScreenPreview
 import uk.gov.onelogin.core.ui.pages.EdgeToEdgePage
+
+const val OPTIN_HEADER_TRAVERSAL_ORDER = 0f
+const val OPTIN_BODY_TRAVERSAL_ORDER = 1f
+const val OPTIN_PRIVACY_LINK_TRAVERSAL_ORDER = 2f
+const val OPTIN_CTA_BUTTON_TRAVERSAL_ORDER = 3f
+const val OPTIN_SKIP_BUTTON_TRAVERSAL_ORDER = 4f
 
 @Composable
 fun OptInScreen(viewModel: OptInViewModel = hiltViewModel()) {
@@ -79,16 +89,17 @@ internal fun OptInBody(
 
 @Composable
 private fun OptInHeader() {
-    Text(
+    GdsHeading(
         modifier =
             Modifier
-                .semantics { heading() }
+                .semantics(mergeDescendants = true) {
+                    traversalIndex = OPTIN_HEADER_TRAVERSAL_ORDER
+                }
                 .padding(horizontal = smallPadding)
                 .padding(top = mediumPadding),
-        color = MaterialTheme.colorScheme.onBackground,
-        style = Typography.displaySmall,
         text = stringResource(id = R.string.app_analyticsPermissionTitle),
-        textAlign = TextAlign.Start,
+        style = GdsHeadingStyle.LargeTitle,
+        textAlign = GdsHeadingAlignment.LeftAligned,
     )
 }
 
@@ -97,7 +108,8 @@ private fun OptInContent(onPrivacyNotice: (String) -> Unit, url: String) {
     Text(
         modifier =
             Modifier
-                .padding(all = smallPadding),
+                .padding(all = smallPadding)
+                .semantics(mergeDescendants = true) { traversalIndex = OPTIN_BODY_TRAVERSAL_ORDER },
         color = MaterialTheme.colorScheme.onBackground,
         style = MaterialTheme.typography.bodyLarge,
         text = stringResource(id = R.string.app_analyticsPermissionBody),
@@ -106,7 +118,9 @@ private fun OptInContent(onPrivacyNotice: (String) -> Unit, url: String) {
         modifier =
             Modifier
                 .padding(horizontal = smallPadding)
-                .semantics(mergeDescendants = true) {},
+                .semantics(mergeDescendants = true) {
+                    traversalIndex = OPTIN_PRIVACY_LINK_TRAVERSAL_ORDER
+                },
         style = MaterialTheme.typography.bodyLarge,
         privacyNoticeLink = stringResource(id = R.string.app_privacyNoticeLink),
         onPrivacyNotice = { onPrivacyNotice(url) },
@@ -123,7 +137,10 @@ private fun OptInButtons(onShare: () -> Unit, uiState: OptInUIState, onDoNotShar
             Modifier
                 .padding(horizontal = smallPadding)
                 .padding(top = xsmallPadding)
-                .fillMaxWidth(),
+                .fillMaxWidth()
+                .semantics(mergeDescendants = true) {
+                    traversalIndex = OPTIN_CTA_BUTTON_TRAVERSAL_ORDER
+                },
         enabled = uiState.hasButtonsOn,
     )
     GdsButton(
@@ -133,7 +150,10 @@ private fun OptInButtons(onShare: () -> Unit, uiState: OptInUIState, onDoNotShar
         modifier =
             Modifier
                 .padding(horizontal = smallPadding, vertical = xsmallPadding)
-                .fillMaxWidth(),
+                .fillMaxWidth()
+                .semantics(mergeDescendants = true) {
+                    traversalIndex = OPTIN_SKIP_BUTTON_TRAVERSAL_ORDER
+                },
         enabled = uiState.hasButtonsOn,
     )
 }
