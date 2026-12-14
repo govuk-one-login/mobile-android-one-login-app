@@ -11,56 +11,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  set-up:
-    name: Generate versions
-    runs-on: ubuntu-24.04
-
-    outputs:
-
-      version-name: ${{ steps.next-version.outputs.next-version }}
-
-    steps:
-      - name: Run checkout github action
-        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
-        with:
-          lfs: 'true'
-          submodules: 'true'
-          fetch-depth: 0
-
-      - name: Get latest tag
-        id: latest-tag
-        uses: ./config/actions/get-latest-tag
-        with:
-          pattern: 'v*'
-
-
-
-      - name: Get next version from branch
-        id: next-version
-        uses: ./config/actions/get-next-version-from-branch
-
-      - name: Ensure version is correct
-        id: version-number
-        uses: ./config/actions/ensure-version-is-correct
-        with:
-          current-version: ${{ steps.latest-tag.outputs.current-tag }}
-          next-version: ${{ steps.next-version.outputs.next-version }}
-
-      - name: Display version jump
-        run: |
-          echo "Moving from $CURRENT_VERSION to $NEXT_VERSION"
-        shell: bash
-        env:
-          CURRENT_VERSION: ${{ steps.latest-tag.outputs.current-tag }}
-          NEXT_VERSION: ${{ steps.version-number.outputs.version }}
-
-      - name: Clean workspace
-        uses: ./mobile-android-pipelines/actions/clean-workspace
-
-  bundle-and-publish:
+  publish-build-staging-apps:
     name: Publish Build/Staging apps
-    needs:
-      - set-up
     runs-on: ubuntu-24.04
     #    runs-on: ubuntu-20.04-16core # Larger github runner, with KVM acceleration
     strategy:
@@ -97,6 +49,41 @@ jobs:
         id: version-code
         uses: ./mobile-android-pipelines/actions/generate-version-code
 
+      - name: Get latest tag
+        id: latest-tag
+        uses: ./config/actions/get-latest-tag
+        with:
+          pattern: 'v*'
+
+      - name: Get version from branch
+        id: branch-version
+        uses: ./config/actions/get-next-version-from-branch
+
+      - name: Ensure version is correct
+        id: version-number
+        uses: ./config/actions/ensure-version-is-correct
+        with:
+          current-version: ${{ steps.latest-tag.outputs.current-tag }}
+          next-version: ${{ steps.branch-version.outputs.next-version }}
+
+      - name: Generate release candidate version name
+        id: rc-version
+        uses: ./mobile-android-pipeleines/actions/version-name
+        with:
+          base-version: ${{ steps.branch-version.outputs.next-version }}
+          version-code: ${{ steps.version-code.outputs.version-code }}
+          pre-release: rc
+
+      - name: Display version jump
+        run: |
+          echo "Preparing to move from $CURRENT_VERSION to $NEXT_VERSION"
+          echo "Release candidate version will be $RC_VERSION"
+        shell: bash
+        env:
+          CURRENT_VERSION: ${{ steps.latest-tag.outputs.current-tag }}
+          NEXT_VERSION: ${{ steps.branch-version.outputs.next-version }}
+          RC_VERSION: ${{ steps.rc-version.outputs.version }}
+
       - name: Bundle release
         id: bundle-release
         uses: ./config/actions/gradle-assemble-and-bundle
@@ -107,7 +94,7 @@ jobs:
           github-actor: ${{ secrets.GITHUB_ACTOR }}
           module-fetch-token-username: ${{ secrets.MODULE_FETCH_TOKEN_USERNAME }}
           version-code: ${{ steps.version-code.outputs.version-code }}
-          version-name: ${{ needs.set-up.outputs.version-name }}
+          version-name: ${{ steps.rc-version.outputs.version-name }}
           app-check-token: ${{ secrets.BUILD_APPCHECK_DEBUG_TOKEN }}
           keystore-file-path: ${{ steps.retrieve-secrets.outputs.keystore-file-path }}
 
@@ -121,7 +108,7 @@ jobs:
         with:
           aab-paths: ${{ steps.bundle-release.outputs.aab-paths }}
           version-code: ${{ steps.version-code.outputs.version-code }}
-          version-name: ${{ needs.set-up.outputs.version-name }}
+          version-name: ${{ steps.rc-version.outputs.version-name }}
 
       - name: Clean workspace
         uses: ./mobile-android-pipelines/actions/clean-workspace
