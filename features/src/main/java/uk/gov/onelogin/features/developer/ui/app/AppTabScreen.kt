@@ -152,6 +152,9 @@ private fun AppInfoView(appInfoData: AppInfoData.AppInfo, viewModel: AppTabScree
     var minimumVersion by remember { mutableStateOf(appInfoData.minimumVersion) }
     var appAvailable by remember { mutableStateOf(appInfoData.available) }
     var appCheckEnabled by remember { mutableStateOf(appInfoData.featureFlags.appCheckEnabled) }
+    var keyAttestationEnabled by remember {
+        mutableStateOf(appInfoData.featureFlags.keyAttestationEnabled)
+    }
     OutlinedTextField(
         value = minimumVersion,
         onValueChange = { minimumVersion = it },
@@ -180,6 +183,17 @@ private fun AppInfoView(appInfoData: AppInfoData.AppInfo, viewModel: AppTabScree
         onCheckedChange = { appCheckEnabled = it },
         colors = Switch.defaultColors(),
     )
+    Text(
+        "Feature Flag - Hardware Key Attestation Enabled",
+        color =
+            uk.gov.android.ui.theme.m3.Text.primary
+                .toMappedColors(),
+    )
+    Switch(
+        checked = keyAttestationEnabled,
+        onCheckedChange = { keyAttestationEnabled = it },
+        colors = Switch.defaultColors(),
+    )
     Button(
         onClick = {
             val updatedData =
@@ -191,6 +205,7 @@ private fun AppInfoView(appInfoData: AppInfoData.AppInfo, viewModel: AppTabScree
                             featureFlags =
                                 AppInfoData.FeatureFlags(
                                     appCheckEnabled = appCheckEnabled,
+                                    keyAttestationEnabled = keyAttestationEnabled,
                                 ),
                         ),
                     ),
