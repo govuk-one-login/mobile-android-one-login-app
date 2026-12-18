@@ -1,7 +1,6 @@
 plugins {
     id("uk.gov.onelogin.android-lib-config")
     alias(libs.plugins.compose.compiler)
-    id("uk.gov.onelogin.screenshot-test-config")
 }
 
 android {

@@ -11,8 +11,9 @@ import org.mockito.kotlin.mock
 import uk.gov.android.featureflags.FeatureFlags
 import uk.gov.android.featureflags.InMemoryFeatureFlags
 import uk.gov.android.network.service.v2.NetworkService
-import uk.gov.logging.api.Logger
-import uk.gov.logging.api.analytics.logging.AnalyticsLogger
+import uk.gov.logging.api.analytics.logging.AnalyticsLogger as AnalyticsLoggerV1
+import uk.gov.logging.api.analytics.logging.v3.AnalyticsLogger
+import uk.gov.logging.api.v3.Logger
 import uk.gov.onelogin.core.navigation.domain.Navigator
 import uk.gov.onelogin.criorchestrator.sdk.publicapi.CriOrchestratorSdkExt.create
 import uk.gov.onelogin.criorchestrator.sdk.sharedapi.CriOrchestratorSdk
@@ -28,7 +29,6 @@ import uk.gov.onelogin.features.wallet.data.WalletRepository
 @Suppress("ForbiddenComment")
 class HomeScreenDeveloperMenuTest : FragmentActivityTestCase() {
     private lateinit var networkService: NetworkService
-    private lateinit var analyticsLogger: AnalyticsLogger
     private lateinit var logger: Logger
     private lateinit var criOrchestratorSdk: CriOrchestratorSdk
 
@@ -38,6 +38,7 @@ class HomeScreenDeveloperMenuTest : FragmentActivityTestCase() {
     private lateinit var navigator: Navigator
     private lateinit var viewModel: HomeScreenViewModel
     private lateinit var analytics: AnalyticsLogger
+    private lateinit var analyticsV1: AnalyticsLoggerV1
     private lateinit var analyticsViewModel: HomeScreenAnalyticsViewModel
     private lateinit var walletRepository: WalletRepository
 
@@ -45,12 +46,13 @@ class HomeScreenDeveloperMenuTest : FragmentActivityTestCase() {
     fun setup() {
         Intents.init()
         networkService = mock()
-        analyticsLogger = mock()
+        analytics = mock()
+        analyticsV1 = mock()
         logger = mock()
         criOrchestratorSdk =
             CriOrchestratorSdk.create(
                 authenticatedHttpClient = networkService,
-                analyticsLogger = analyticsLogger,
+                analyticsLogger = analytics,
                 initialConfig = TestUtils.criSdkConfig,
                 logger = logger,
                 applicationContext = context,
@@ -69,7 +71,7 @@ class HomeScreenDeveloperMenuTest : FragmentActivityTestCase() {
                 criOrchestratorSdk,
             )
         analytics = mock()
-        analyticsViewModel = HomeScreenAnalyticsViewModel(context, analytics)
+        analyticsViewModel = HomeScreenAnalyticsViewModel(context, analyticsV1)
         composeTestRule.setupComposeTestRule { _ ->
             HomeScreen(viewModel, analyticsViewModel)
         }
