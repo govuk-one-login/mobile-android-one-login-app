@@ -3,7 +3,6 @@ plugins {
     alias(libs.plugins.hilt)
     alias(libs.plugins.ksp)
     alias(libs.plugins.compose.compiler)
-    id("uk.gov.onelogin.screenshot-test-config")
 }
 
 android {
