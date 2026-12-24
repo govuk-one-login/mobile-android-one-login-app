@@ -18,6 +18,26 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  changes:
+    runs-on: ubuntu-24.04
+    if: github.event_name == 'pull_request'
+    permissions:
+      pull-requests: read
+    outputs:
+      maestro: ${{ steps.filter.outputs.maestro }}
+    steps:
+      - name: Check changed files
+        id: filter
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        with:
+          filters: |
+            maestro:
+              - 'maestro/**'
+              - '.github/workflows/run_checks.yml'
+              - 'config/actions/maestro-tests/**'
+              - 'config/actions/setup-maestro-runner/**'
+              - '.sh/tests/runMaestroChecks'
+
   set-up:
     name: Generate versions
     runs-on: ubuntu-24.04
@@ -299,10 +319,11 @@ jobs:
     runs-on: ubuntu-24.04
     # Not yet blocking: the job reports failures without failing the workflow.
     continue-on-error: true
-    # Only run on pull requests, not on pushes or the nightly schedule.
-    if: github.event_name == 'pull_request'
+    # Only run on pull requests that change Maestro-related files.
     needs:
       - set-up
+      - changes
+    if: ${{ github.event_name == 'pull_request' && needs.changes.outputs.maestro == 'true' }}
     permissions:
       # Set permissions for ${{ secrets.GITHUB_TOKEN }}
       # https://docs.github.com/en/actions/security-guides/automatic-token-authentication
