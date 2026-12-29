@@ -70,7 +70,7 @@ turbine = "1.2.1" # https://github.com/cashapp/turbine/releases
 netty = "4.1.137.Final"
 # Transitive security patches for build/test tooling (Android Lint, ktlint, annotation
 # processors). None of these are on the app runtime classpath. Updated to clear Dependabot CVEs.
-guava = "33.7.2-android" # CVE-2026-102554 etc.
+guava = "33.8.0-android" # CVE-2026-102554 etc.
 commonsCompress = "1.27.1" # CVE-2024-25710 / CVE-2024-26308
 commonsLang3 = "3.18.0" # CVE-2025-48924
 httpclient = "4.5.14" # CVE-2020-13956
