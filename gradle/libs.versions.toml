@@ -67,7 +67,7 @@ turbine = "1.2.1" # https://github.com/cashapp/turbine/releases
 # Transitive via AGP's Unified Test Platform (grpc-netty). Updated to patch a batch of
 # Dependabot CVEs. Test/build-time only; netty is not on any app runtime classpath.
 # https://netty.io/news/ — bump as new advisories require.
-netty = "4.1.137.Final"
+netty = "4.2.22.Final"
 # Transitive security patches for build/test tooling (Android Lint, ktlint, annotation
 # processors). None of these are on the app runtime classpath. Updated to clear Dependabot CVEs.
 guava = "33.8.0-android" # CVE-2026-102554 etc.
