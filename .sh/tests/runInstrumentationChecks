@@ -34,13 +34,13 @@ echo "Cleaning devices before repeating DeeplinkActivityTest"
   "${REPEAT_VERSION_ARGS[@]}"
 for i in {1..20}
 do
-  echo "=== Run ${i} ==="
+  echo "=== Run ${i} === Deep link Activity test"
   ./gradlew \
     :app:aospAtdPixelXLApi36BuildDebugAndroidTest \
     -Pandroid.testInstrumentationRunnerArguments.class=uk.gov.onelogin.DeeplinkActivityTest#verifyNavToMainActivity \
     -Pandroid.testoptions.manageddevices.emulator.gpu=swiftshader_indirect \
     "${REPEAT_VERSION_ARGS[@]}" \
-    --rerun || { echo "FAILED on run ${i}"; exit 1; }
+    --rerun || { echo "FAILED on run ${i} for Deep link Activity test"; exit 1; }
 done
 
 # INPUT_VERSION_CODE or INPUT_VERSION_NAME are empty
