@@ -21,6 +21,28 @@ then
   WORKER_COUNT=2
 fi
 
+# TEMPORARY - repeat a single flaky test on the CI managed device to check its stability.
+# REMOVE this block before merging.
+REPEAT_VERSION_ARGS=()
+if [[ -n "${INPUT_VERSION_CODE}" && -n "${INPUT_VERSION_NAME}" ]]
+then
+  REPEAT_VERSION_ARGS=(-PversionCode="${INPUT_VERSION_CODE}" -PversionName="${INPUT_VERSION_NAME}")
+fi
+echo "Cleaning devices before repeating DeeplinkActivityTest"
+./gradlew \
+  cleanManagedDevices \
+  "${REPEAT_VERSION_ARGS[@]}"
+for i in {1..20}
+do
+  echo "=== Run ${i} ==="
+  ./gradlew \
+    :app:aospAtdPixelXLApi36BuildDebugAndroidTest \
+    -Pandroid.testInstrumentationRunnerArguments.class=uk.gov.onelogin.DeeplinkActivityTest#verifyNavToMainActivity \
+    -Pandroid.testoptions.manageddevices.emulator.gpu=swiftshader_indirect \
+    "${REPEAT_VERSION_ARGS[@]}" \
+    --rerun || { echo "FAILED on run ${i}"; exit 1; }
+done
+
 # INPUT_VERSION_CODE or INPUT_VERSION_NAME are empty
 if [[ -z "${INPUT_VERSION_CODE}" || -z "${INPUT_VERSION_NAME}" ]]
 then
