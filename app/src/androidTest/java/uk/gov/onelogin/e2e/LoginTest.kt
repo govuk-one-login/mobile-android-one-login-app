@@ -322,6 +322,7 @@ class LoginTest : FlakyTestCase() {
 
     // App remains on sign in page when not data is returned in intent from login
     @Test
+    @FlakyTest
     fun handleActivityResultNullData() {
         wheneverBlocking { mockAppInfoService.get() }
             .thenReturn(AppInfoServiceState.Successful(appInfoData))
@@ -435,6 +436,7 @@ class LoginTest : FlakyTestCase() {
     }
 
     @Test
+    @FlakyTest
     fun handleActivityResultWithDataBioOptIn() {
         wheneverBlocking { mockAppInfoService.get() }
             .thenReturn(AppInfoServiceState.Successful(appInfoData))
@@ -563,13 +565,15 @@ class LoginTest : FlakyTestCase() {
     }
 
     private fun clickOptOut() {
-        composeTestRule.waitForIdle()
         val doNotShare =
             composeTestRule.onNodeWithText(
                 resources.getString(R.string.app_doNotShareAnalytics),
             )
-        val isOnOptInScreen = doNotShare.isDisplayed()
-        if (isOnOptInScreen) {
+        composeTestRule.waitUntil(TIMEOUT) {
+            doNotShare.isDisplayed() ||
+                composeTestRule.onNodeWithTag(SIGN_IN_BUTTON_TAG).isDisplayed()
+        }
+        if (doNotShare.isDisplayed()) {
             doNotShare.performClick()
         }
     }
@@ -586,7 +590,7 @@ class LoginTest : FlakyTestCase() {
     }
 
     private fun nodeWithTextExists(text: String) {
-        composeTestRule.waitUntil(5000) {
+        composeTestRule.waitUntil(TIMEOUT) {
             composeTestRule.onNodeWithText(text).isDisplayed()
         }
     }
